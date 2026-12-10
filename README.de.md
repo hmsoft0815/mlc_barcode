@@ -1,6 +1,6 @@
 # MLC Barcode — Desktop GUI, CLI & MCP Server
 
-> **[mlcgo.eu](https://mlcgo.eu)** — Werkzeuge, Bibliotheken und Handbücher · [Produktseite](https://mlcgo.eu/products/mlc-barcode/)
+> **[mlcgo.eu](https://mlcgo.eu)** — Werkzeuge, Bibliotheken und Handbücher · [Produktseite](https://barcode.mlcgo.eu/)
 
 
 Ein Werkzeug zur Generierung von Barcodes und QR-Codes — als Desktop-GUI, als Kommandozeilen-Tool (CLI) und als Model Context Protocol (MCP) Server.
@@ -64,7 +64,7 @@ ART-1002
 
 ## Mobile Apps (Android, iPhone, iPad)
 
-Dieselbe App läuft auf Smartphone und Tablet mit eigener Oberfläche: mit der Kamera scannen, Verlauf auf dem Gerät, Codes erzeugen und als Bild speichern oder teilen. Bei einer Arzneimittelpackung (securPharm-DataMatrix) zeigt sie PZN, Verfallsdatum, Charge und Seriennummer, mit geprüften Prüfziffern. Gelesen wird auf dem Gerät, nichts wird hochgeladen. Die Android-App gibt es als APK auf der [Produktseite](https://mlcgo.eu/products/mlc-barcode/); iPhone und iPad folgen im App Store.
+Dieselbe App läuft auf Smartphone und Tablet mit eigener Oberfläche: mit der Kamera scannen, Verlauf auf dem Gerät, Codes erzeugen und als Bild speichern oder teilen. Bei einer Arzneimittelpackung (securPharm-DataMatrix) zeigt sie PZN, Verfallsdatum, Charge und Seriennummer, mit geprüften Prüfziffern. Gelesen wird auf dem Gerät, nichts wird hochgeladen. Die Android-App gibt es als APK auf der [Produktseite](https://barcode.mlcgo.eu/); iPhone und iPad folgen im App Store.
 
 <p>
 <img src="assets/screenshots/android-de-scan.png" alt="Scan-Ergebnis einer Arzneimittelpackung" width="200"> <img src="assets/screenshots/android-de-history.png" alt="Verlauf" width="200"> <img src="assets/screenshots/android-de-create.png" alt="QR-Code erzeugen" width="200"> <img src="assets/screenshots/android-de-about.png" alt="Über und Sprache" width="200">
@@ -163,7 +163,7 @@ Das MCP-Tool `generate_barcode` hat zusätzliche Parameter:
 
 Clients verbinden sich mit `http://<host>:8080/mcp` (Streamable HTTP, zustandslos wie von Spezifikation 2026-07-28 verlangt), ältere Clients, die nur SSE können, mit `http://<host>:8080/sse`. Browser-Anfragen fremder Herkunft werden abgewiesen; eine eigene Anmeldung gibt es nicht — nur im vertrauenswürdigen Netz oder hinter einem Proxy mit Authentifizierung betreiben.
 
-Schritt-für-Schritt-Anleitung für Claude Desktop, Claude Code, Gemini CLI und Cursor: **[MCP-Anleitung auf mlcgo.eu](https://mlcgo.eu/products/mlc-barcode/de/mcp/)**.
+Schritt-für-Schritt-Anleitung für Claude Desktop, Claude Code, Gemini CLI und Cursor: **[MCP-Anleitung auf barcode.mlcgo.eu](https://barcode.mlcgo.eu/de/mcp/)**.
 
 ### MCP-Konformität
 

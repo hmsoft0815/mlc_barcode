@@ -28,6 +28,10 @@ vars:
   # Where the product page expects the files.
   VPS_HOST: mlc@mlcgo.eu
   VPS_DIR: /var/www/html/downloads/mlc-barcode
+  # The product's own host since 23.11.2026; mlcgo.eu/products/mlc-barcode/
+  # redirects there. Page and host are maintained in mlcgo-vps.
+  SITE_HOST: barcode.mlcgo.eu
+  MLCGO_VPS_DIR: /mnt/data2tb/mlcgo-vps
   DROPZONE: /mnt/data2tb/dropzone
 
 tasks:
@@ -801,4 +805,30 @@ tasks:
           {{.BIN_DIR}}/{{.APP_NAME}}-android.apk \
           {{.BIN_DIR}}/mlc-barcode-mcp-reference.pdf \
           {{.VPS_HOST}}:{{.VPS_DIR}}/
-        echo "✓ https://mlcgo.eu/downloads/mlc-barcode/"
+        echo "✓ https://mlcgo.eu/downloads/mlc-barcode/ (also https://{{.SITE_HOST}}/downloads/mlc-barcode/)"
+        echo
+        echo "  Next: commit + push mlcprodweb (version, downloads, changelog), then"
+        echo "    task deploy:site   # page at https://{{.SITE_HOST}}/ and the catalogue"
+
+  deploy:site:
+    desc: "PUBLISH: the product page at barcode.mlcgo.eu and the mlcgo.eu catalogue, built by mlcgo-vps"
+    # The page is built in mlcgo-vps from the pushed mlcprodweb repository
+    # (sync.yaml: page_repo, host: barcode.mlcgo.eu), not from this working
+    # copy, so unpushed page changes would silently not appear. The host
+    # itself (Caddy, downloads passed through from /var/www/html) is
+    # vps/sites/barcode.mlcgo.eu.caddy there.
+    preconditions:
+      - sh: test -f "{{.MLCGO_VPS_DIR}}/vps/sites/{{.SITE_HOST}}.caddy"
+        msg: "mlcgo-vps fehlt unter {{.MLCGO_VPS_DIR}} (oder dort vps/sites/{{.SITE_HOST}}.caddy)"
+      - sh: '[ -z "$(git -C mlcprodweb status --porcelain)" ]'
+        msg: "mlcprodweb hat uncommittete Aenderungen — erst committen und pushen"
+      - sh: 'git -C mlcprodweb fetch -q && [ "$(git -C mlcprodweb rev-parse HEAD)" = "$(git -C mlcprodweb rev-parse "@{u}")" ]'
+        msg: "mlcprodweb ist nicht gepusht — mlcgo-vps baut aus dem gepushten Stand"
+    cmds:
+      - cd "{{.MLCGO_VPS_DIR}}" && task products:deploy
+      - cd "{{.MLCGO_VPS_DIR}}" && task sites:deploy -- {{.SITE_HOST}}
+      - |
+        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://{{.SITE_HOST}}/en/")
+        live=$(curl -s --max-time 20 "https://{{.SITE_HOST}}/en/" | grep -c "Version {{.VERSION}}" || true)
+        echo "https://{{.SITE_HOST}}/en/ → HTTP $code, shows {{.VERSION}}: $([ "$live" -gt 0 ] && echo yes || echo NO)"
+        [ "$code" = 200 ] && [ "$live" -gt 0 ]

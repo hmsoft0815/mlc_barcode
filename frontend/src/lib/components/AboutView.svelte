@@ -47,7 +47,7 @@ ${$t('mcpComment2')}
           <i class="bi bi-github me-1"></i> {$t('githubRepo')}
         </a>
         <a
-          href="https://mlcgo.eu/products/mlc-barcode/"
+          href="https://barcode.mlcgo.eu/"
           target="_blank"
           rel="noreferrer"
           class="btn btn-sm btn-outline-primary"
@@ -135,7 +135,7 @@ ${$t('mcpComment2')}
           </p>
           <pre class="bg-body-secondary p-2 rounded mb-0 font-monospace small"><code>{cliAndMcpExample}</code></pre>
           <a
-            href="https://mlcgo.eu/products/mlc-barcode/{$lang}/mcp/"
+            href="https://barcode.mlcgo.eu/{$lang}/mcp/"
             target="_blank"
             rel="noreferrer"
             class="btn btn-sm btn-outline-primary mt-2"

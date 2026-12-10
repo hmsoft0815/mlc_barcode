@@ -106,7 +106,7 @@ const de = {
   // about
   aboutText:
     'Barcodes und QR-Codes scannen und erzeugen — Arzneimittel mit Verfallsdatum, GiroCodes, WLAN, Kontakte, Tickets und Pakete. Alles wird auf diesem Gerät gelesen, nichts wird hochgeladen.',
-  productPage: 'Produktseite auf mlcgo.eu',
+  productPage: 'Produktseite auf barcode.mlcgo.eu',
   sponsoredBy: 'Gesponsert von',
   sourceCode: 'Quellcode auf GitHub',
   desktopUI: 'Desktop-Oberfläche verwenden',
@@ -217,7 +217,7 @@ const en: Record<UIKey, string> = {
 
   aboutText:
     'Scan and create barcodes and QR codes — medicines with their expiry date, GiroCodes, Wi-Fi, contacts, tickets and parcels. Everything is read on this device; nothing is uploaded.',
-  productPage: 'Product page on mlcgo.eu',
+  productPage: 'Product page on barcode.mlcgo.eu',
   sponsoredBy: 'Sponsored by',
   sourceCode: 'Source code on GitHub',
   desktopUI: 'Use the desktop interface',

@@ -146,7 +146,7 @@ Section "MainSection" SEC01
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MLC Barcode" \
     "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MLC Barcode" \
-    "URLInfoAbout" "https://mlcgo.eu/products/mlc-barcode/"
+    "URLInfoAbout" "https://barcode.mlcgo.eu/"
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
   WriteRegDWORD HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\MLC Barcode" \
     "EstimatedSize" $0

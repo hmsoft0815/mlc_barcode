@@ -9,7 +9,7 @@ header:
   logo: mcp-tools-logo.png
   logo-height: 8
   left: MLC Barcode — MCP reference
-  right: mlcgo.eu/products/mlc-barcode
+  right: barcode.mlcgo.eu
 footer:
   left: Generated from the server with mlc mcp-tester
   right: Page {page} of {pages}

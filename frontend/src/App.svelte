@@ -123,8 +123,8 @@
       <a href="https://github.com/hmsoft0815/mlc_barcode" target="_blank" rel="noreferrer" class="text-body-secondary text-decoration-none hover-primary">
         <i class="bi bi-github me-1"></i> GitHub
       </a>
-      <a href="https://mlcgo.eu/products/mlc-barcode/" target="_blank" rel="noreferrer" class="text-body-secondary text-decoration-none hover-primary">
-        <i class="bi bi-globe me-1"></i> mlcgo.eu
+      <a href="https://barcode.mlcgo.eu/" target="_blank" rel="noreferrer" class="text-body-secondary text-decoration-none hover-primary">
+        <i class="bi bi-globe me-1"></i> barcode.mlcgo.eu
       </a>
     </div>
   </footer>

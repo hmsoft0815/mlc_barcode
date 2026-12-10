@@ -15,7 +15,7 @@
   export let desktop = false; // offer the way back to the desktop UI
   export let onDesktopUI: () => void = () => {};
 
-  const PRODUCT_URL = 'https://mlcgo.eu/products/mlc-barcode/';
+  const PRODUCT_URL = 'https://barcode.mlcgo.eu/';
   const SOURCE_URL = 'https://github.com/hmsoft0815/mlc_barcode';
   const SPONSOR_URL = 'https://www.hmsoftware.com';
 </script>

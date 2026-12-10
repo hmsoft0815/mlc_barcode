@@ -1,6 +1,6 @@
 # MLC Barcode — Desktop GUI, CLI & MCP Server
 
-> **[mlcgo.eu](https://mlcgo.eu)** — tools, libraries and manuals · [Product page](https://mlcgo.eu/products/mlc-barcode/)
+> **[mlcgo.eu](https://mlcgo.eu)** — tools, libraries and manuals · [Product page](https://barcode.mlcgo.eu/)
 
 
 A tool for generating barcodes and QR codes — as a desktop GUI, a Command Line Interface (CLI) and a Model Context Protocol (MCP) server.
@@ -63,7 +63,7 @@ ART-1002
 
 ## Mobile apps (Android, iPhone, iPad)
 
-The same app runs on phones and tablets with an interface of its own: scan with the camera, keep a history on the device, create codes and save or share them as images. A medicine pack (securPharm DataMatrix) shows its PZN, expiry date, batch and serial number, with the check digits verified. Codes are read on the device; nothing is uploaded. The Android app is available as an APK on the [product page](https://mlcgo.eu/products/mlc-barcode/); iPhone and iPad follow in the App Store.
+The same app runs on phones and tablets with an interface of its own: scan with the camera, keep a history on the device, create codes and save or share them as images. A medicine pack (securPharm DataMatrix) shows its PZN, expiry date, batch and serial number, with the check digits verified. Codes are read on the device; nothing is uploaded. The Android app is available as an APK on the [product page](https://barcode.mlcgo.eu/); iPhone and iPad follow in the App Store.
 
 <p>
 <img src="assets/screenshots/android-en-scan.png" alt="Scan result of a medicine pack" width="200"> <img src="assets/screenshots/android-en-history.png" alt="History" width="200"> <img src="assets/screenshots/android-en-create.png" alt="Create a QR code" width="200"> <img src="assets/screenshots/android-en-about.png" alt="About and language" width="200">
@@ -166,7 +166,7 @@ The MCP tool `generate_barcode` has additional parameters:
 
 Clients connect to `http://<host>:8080/mcp` (Streamable HTTP, stateless as spec 2026-07-28 requires); older SSE-only clients to `http://<host>:8080/sse`. Cross-origin browser requests are rejected; there is no built-in authentication, so run it on a trusted network or behind an authenticating proxy.
 
-Step-by-step setup for Claude Desktop, Claude Code, Gemini CLI and Cursor: **[MCP server guide on mlcgo.eu](https://mlcgo.eu/products/mlc-barcode/en/mcp/)**.
+Step-by-step setup for Claude Desktop, Claude Code, Gemini CLI and Cursor: **[MCP server guide on barcode.mlcgo.eu](https://barcode.mlcgo.eu/en/mcp/)**.
 
 ### MCP compliance
 

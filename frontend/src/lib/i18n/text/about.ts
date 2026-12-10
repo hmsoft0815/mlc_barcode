@@ -7,7 +7,7 @@ const de = {
   lead: 'Plattformübergreifendes Desktop-Werkzeug zur Generierung, Stapelverarbeitung und dem Druck von Barcodes & QR-Codes.',
   version: 'Version {v}',
   githubRepo: 'GitHub Repository',
-  productPage: 'Produktseite (mlcgo.eu)',
+  productPage: 'Produktseite (barcode.mlcgo.eu)',
   sponsoredBy: 'Gesponsert von',
 
   symbologiesTitle: 'Unterstützte Symbologien & Formate',
@@ -88,7 +88,7 @@ const en: Record<keyof typeof de, string> = {
   lead: 'Cross-platform desktop tool for generating, batch-processing and printing barcodes & QR codes.',
   version: 'Version {v}',
   githubRepo: 'GitHub repository',
-  productPage: 'Product page (mlcgo.eu)',
+  productPage: 'Product page (barcode.mlcgo.eu)',
   sponsoredBy: 'Sponsored by',
 
   symbologiesTitle: 'Supported symbologies & formats',
