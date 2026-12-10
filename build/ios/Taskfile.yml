@@ -52,7 +52,7 @@ tasks:
             ref: .PRODUCTION
     cmds:
       - echo "Building iOS app {{.APP_NAME}} ({{.IOS_PLATFORM}})..."
-      - go build -buildmode=c-archive -overlay build/ios/xcode/overlay.json {{.BUILD_FLAGS}} -o {{.OUTPUT}}.a
+      - go build -buildmode=c-archive -overlay build/ios/xcode/overlay.json {{.BUILD_FLAGS}} -o {{.OUTPUT}}.a {{.GUI_PKG}}
     vars:
       BUILD_FLAGS: '{{if eq .PRODUCTION "true"}}-tags production,ios -trimpath -buildvcs=false -ldflags="-w -s"{{else}}-tags ios,debug -buildvcs=false -gcflags=all="-l"{{end}}'
       DEFAULT_OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}'
@@ -216,7 +216,7 @@ tasks:
       SDK_PATH:
         sh: xcrun --sdk {{.IOS_SDK}} --show-sdk-path
     cmds:
-      - wails3 generate bindings -f '{{.BUILD_FLAGS}}' -clean=true
+      - wails3 generate bindings -f '{{.BUILD_FLAGS}}' -clean=true {{.GUI_PKG}}
     env:
       GOOS: ios
       CGO_ENABLED: 1
@@ -273,7 +273,8 @@ tasks:
       - build/ios/xcode/overlay.json
       - build/ios/xcode/gen/main_ios.gen.go
     cmds:
-      - wails3 ios overlay:gen -out build/ios/xcode/overlay.json -config build/config.yml
+      # Wails puts its entry point next to the main package it runs in.
+      - cd {{.GUI_PKG}} && wails3 ios overlay:gen -out "{{.ROOT_DIR}}/build/ios/xcode/overlay.json" -config "{{.ROOT_DIR}}/build/config.yml"
 
   generate:ios:xcode:
     internal: true

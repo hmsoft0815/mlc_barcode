@@ -1,24 +1,21 @@
+// Command mlc-barcode-gui is the desktop and mobile app (Wails). The web UI
+// and the icon are embedded by the packages frontend and build, which sit
+// next to the files they embed.
+//
+// The mobile builds compile this package with a Wails overlay that adds the
+// platform entry point; the overlay is generated from this directory (see
+// build/android and build/ios Taskfiles).
 package main
 
 import (
-	"embed"
-	_ "embed"
 	"log"
 
+	appbuild "github.com/mlcmcp/mlc_barcode/build"
+	"github.com/mlcmcp/mlc_barcode/frontend"
 	"github.com/mlcmcp/mlc_barcode/internal/gui"
 	"github.com/mlcmcp/mlc_barcode/internal/version"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
-
-// assets embeds the compiled frontend bundle into the binary.
-//
-//go:embed all:frontend/dist
-var assets embed.FS
-
-// appIcon embeds the application window icon.
-//
-//go:embed build/appicon.png
-var appIcon []byte
 
 // startUI selects the UI the window opens with. The Windows test build
 // "…-ipad.exe" sets it to "mobile" (-ldflags -X main.startUI=mobile): the
@@ -32,12 +29,12 @@ func main() {
 	wailsApp := application.New(application.Options{
 		Name:        "MLC Barcode",
 		Description: "Cross-platform Barcode & QR Code Generator",
-		Icon:        appIcon,
+		Icon:        appbuild.AppIcon,
 		Services: []application.Service{
 			application.NewService(barcodeApp),
 		},
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
+			Handler: application.AssetFileServerFS(frontend.Assets()),
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
@@ -77,7 +74,7 @@ func main() {
 		},
 		KeyBindings: devtoolsKeyBindings(),
 		Linux: application.LinuxWindow{
-			Icon: appIcon,
+			Icon: appbuild.AppIcon,
 		},
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,

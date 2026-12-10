@@ -18,6 +18,9 @@ vars:
   CLI_BINARY: barcode
   SERVER_BINARY: mcp-barcode-server
   GUI_BINARY: mlc-barcode-gui
+  # Main package of the app (Wails). Not the repository root: frontend/ and
+  # build/ embed the UI and the icon for it.
+  GUI_PKG: ./cmd/mlc-barcode-gui
   BIN_DIR: bin
   MODULE: github.com/mlcmcp/mlc_barcode
   VERSION:
@@ -44,7 +47,7 @@ tasks:
   generate:bindings:
     desc: Generate Wails v3 TypeScript bindings
     cmds:
-      - wails3 generate bindings -ts -i
+      - wails3 generate bindings -ts -i {{.GUI_PKG}}
 
   build:frontend:
     desc: Build the Svelte TypeScript frontend
@@ -63,7 +66,7 @@ tasks:
     deps: [build:frontend]
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - CGO_ENABLED=1 go build -tags gtk3,production -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}} .
+      - CGO_ENABLED=1 go build -tags gtk3,production -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}} {{.GUI_PKG}}
 
   generate:syso:windows:
     desc: Windows resources (icon, manifest, version info) for the GUI exe
@@ -82,21 +85,21 @@ tasks:
     deps: [build:frontend, generate:syso:windows]
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production -trimpath -ldflags "{{.LDFLAGS}} -w -s -H windowsgui" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-windows-amd64.exe .
+      - GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production -trimpath -ldflags "{{.LDFLAGS}} -w -s -H windowsgui" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-windows-amd64.exe {{.GUI_PKG}}
 
   build:debug:
     desc: Build Linux GUI with F12 DevTools enabled
     deps: [build:frontend]
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - CGO_ENABLED=1 go build -tags gtk3,devtools -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-debug .
+      - CGO_ENABLED=1 go build -tags gtk3,devtools -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-debug {{.GUI_PKG}}
 
   build:debug:windows:
     desc: Cross-compile Windows GUI with F12 DevTools enabled
     deps: [build:frontend, generate:syso:windows]
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production,devtools -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-windows-amd64-debug.exe .
+      - GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production,devtools -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-windows-amd64-debug.exe {{.GUI_PKG}}
 
   build:ipad:windows:
     desc: Cross-compile the Windows test build that opens the mobile UI in an iPad-shaped window (F12 DevTools)
@@ -105,7 +108,7 @@ tasks:
     deps: [build:frontend, generate:syso:windows]
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production,devtools -ldflags "{{.LDFLAGS}} -X main.startUI=mobile" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-windows-amd64-ipad.exe .
+      - GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -tags production,devtools -ldflags "{{.LDFLAGS}} -X main.startUI=mobile" -o {{.BIN_DIR}}/{{.GUI_BINARY}}-windows-amd64-ipad.exe {{.GUI_PKG}}
 
   package:windows:
     desc: Build the Windows NSIS setup installer (.exe)
@@ -190,7 +193,7 @@ tasks:
               CGO_LDFLAGS=-mmacosx-version-min=12.0 \
               MACOSX_DEPLOYMENT_TARGET=12.0 \
               go build -tags production -trimpath -buildvcs=false \
-                -ldflags "$LD" -o "bin/{{.APP_NAME}}-$A" .
+                -ldflags "$LD" -o "bin/{{.APP_NAME}}-$A" {{.GUI_PKG}}
           done
           lipo -create -output "bin/{{.APP_NAME}}" "bin/{{.APP_NAME}}-arm64" "bin/{{.APP_NAME}}-amd64"
           rm -f "bin/{{.APP_NAME}}-arm64" "bin/{{.APP_NAME}}-amd64"
@@ -276,7 +279,8 @@ tasks:
           # (ios:* soll unter Linux nicht auftauchen); nur hier dazunehmen.
           grep -q '^  ios: ./build/ios' Taskfile.yml || sed -i '' 's#^  linux: ./build/linux/Taskfile.yml#&\
           ios: ./build/ios/Taskfile.yml#' Taskfile.yml
-          wails3 ios overlay:gen -out build/ios/xcode/overlay.json -config build/config.yml >/dev/null
+          # Wails puts its entry point next to the main package it runs in.
+          (cd {{.GUI_PKG}} && wails3 ios overlay:gen -out "$OLDPWD/build/ios/xcode/overlay.json" -config "$OLDPWD/build/config.yml" >/dev/null)
           wails3 ios xcode:gen -outdir build/ios/xcode -config build/config.yml >/dev/null
           plutil -replace CFBundleVersion -string "${VERSION}" build/ios/Info.plist
           plutil -replace CFBundleShortVersionString -string "${VERSION}" build/ios/Info.plist
@@ -294,7 +298,7 @@ tasks:
             go build -buildmode=c-archive -overlay build/ios/xcode/overlay.json \
               -tags production,ios -trimpath -buildvcs=false \
               -ldflags "-X {{.MODULE}}/internal/version.Version=${VERSION} -w -s" \
-              -o bin/{{.APP_NAME}}.a
+              -o bin/{{.APP_NAME}}.a {{.GUI_PKG}}
           MAIN_M=build/ios/xcode/main/main.m; [ -f $MAIN_M ] || MAIN_M=build/ios/main.m
           xcrun -sdk $SDKNAME clang -target $TARGET -isysroot $SDK \
             -framework Foundation -framework UIKit -framework WebKit -framework Security \
@@ -377,7 +381,7 @@ tasks:
       - mkdir -p {{.BIN_DIR}}
       - go build -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.CLI_BINARY}} ./cmd/barcode
       - go build -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.SERVER_BINARY}} ./cmd/mcp-server
-      - CGO_ENABLED=1 go build -tags gtk3,production -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}} .
+      - CGO_ENABLED=1 go build -tags gtk3,production -ldflags "{{.LDFLAGS}}" -o {{.BIN_DIR}}/{{.GUI_BINARY}} {{.GUI_PKG}}
 
   build:linux:
     desc: Cross-compile CLI and MCP server for Linux amd64

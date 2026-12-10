@@ -109,7 +109,7 @@ tasks:
         mkdir -p build/android/app/src/main/jniLibs/$JNI_DIR
 
         go build -buildmode=c-shared -overlay build/android/overlay.json {{.BUILD_FLAGS}} \
-          -o build/android/app/src/main/jniLibs/$JNI_DIR/libwails.so
+          -o build/android/app/src/main/jniLibs/$JNI_DIR/libwails.so {{.GUI_PKG}}
     vars:
       BUILD_FLAGS: '{{if eq .PRODUCTION "true"}}-tags production,android -trimpath -buildvcs=false -ldflags="-w -s {{.LDFLAGS}}"{{else}}-tags android,debug -buildvcs=false -gcflags=all="-l" -ldflags="{{.LDFLAGS}}"{{end}}'
 
@@ -255,7 +255,8 @@ tasks:
       - build/android/overlay.json
       - build/android/gen/main_android.gen.go
     cmds:
-      - wails3 android overlay:gen -out build/android/overlay.json -config build/config.yml
+      # Wails puts its entry point next to the main package it runs in.
+      - cd {{.GUI_PKG}} && wails3 android overlay:gen -out "{{.ROOT_DIR}}/build/android/overlay.json" -config "{{.ROOT_DIR}}/build/config.yml"
 
   generate:android:bindings:
     internal: true
@@ -269,7 +270,7 @@ tasks:
     cmds:
       # Bindings are generated from the Go AST; CGO is disabled so the NDK
       # is not required for this step
-      - wails3 generate bindings -f '-tags android' -clean=true
+      - wails3 generate bindings -f '-tags android' -clean=true {{.GUI_PKG}}
     env:
       GOOS: android
       CGO_ENABLED: 0
