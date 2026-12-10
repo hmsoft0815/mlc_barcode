@@ -1,13 +1,13 @@
 module github.com/mlcmcp/mlc_barcode
 
-go 1.26.10
+go 1.26.11
 
 require (
 	github.com/boombuler/barcode v1.1.0
 	github.com/hmsoft0815/mlc_mcptester v1.9.0
 	github.com/hmsoft0815/mlcartifact v0.5.6
 	github.com/makiuchi-d/gozxing v0.1.1
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/wailsapp/wails/v3 v3.1.0
 	golang.org/x/image v0.47.0
 	golang.org/x/text v0.43.0
