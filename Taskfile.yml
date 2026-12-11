@@ -270,7 +270,10 @@ tasks:
           echo "Schluesselbund auf dem Mac gesperrt und codesign scheitert."
           exit 1
         fi
-        ssh {{.MAC_HOST}} "KEYCHAIN_PASS='$PASS' bash -s" << 'ENDSSH'
+        # Das Passwort geht als erste Zeile ueber stdin, nie in eine
+        # Befehlszeile: dort saehe es jeder mit ps, hier wie auf dem Mac.
+        # printf ist ein Shell-Builtin und startet keinen Prozess.
+        { printf '%s\n' "$PASS"; cat << 'ENDSSH'
           set -e
           export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin:/opt/homebrew/bin
           cd ~/{{.REMOTE_DIR}}
@@ -312,8 +315,13 @@ tasks:
             [ -f $IOS_ENV ] || { echo "$IOS_ENV fehlt (TEAM_ID=, ASC_KEY_ID=, ASC_ISSUER=)"; exit 1; }
             . $IOS_ENV
             xcrun devicectl list devices --json-output /tmp/mlcb-devices.json >/dev/null
+            # Nur iPad/iPhone (eine gekoppelte Apple Watch steht sonst oft
+            # vorn), ein gerade verbundenes vor einem nur gekoppelten.
             DEVICE=$(jq -r '[.result.devices[] | select(.hardwareProperties.reality == "physical"
-              and .connectionProperties.pairingState == "paired")][0] | .hardwareProperties.udid // empty' /tmp/mlcb-devices.json)
+              and .hardwareProperties.platform == "iOS"
+              and .connectionProperties.pairingState == "paired")]
+              | (map(select(.connectionProperties.tunnelState == "connected")) + .)[0]
+              | .hardwareProperties.udid // empty' /tmp/mlcb-devices.json)
             [ -n "$DEVICE" ] || { echo "Kein gekoppeltes Geraet (Vertrauen? Entwicklermodus?)"; exit 1; }
             PROFILES="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
             find_profile() {
@@ -373,6 +381,7 @@ tasks:
           fi
           echo "→ fertig: {{.APP_NAME}} ${VERSION} auf {{.IOS_PLATFORM}}"
         ENDSSH
+        } | ssh {{.MAC_HOST}} "bash -c 'IFS= read -r KEYCHAIN_PASS; export KEYCHAIN_PASS; exec bash -s'"
 
   build:
     desc: Build CLI, MCP server, and GUI for this machine
