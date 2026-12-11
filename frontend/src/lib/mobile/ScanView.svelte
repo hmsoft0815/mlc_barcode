@@ -4,7 +4,7 @@
   import { onDestroy, tick } from 'svelte';
   import { DecodeImage, SetTorch } from '../../../bindings/github.com/mlcmcp/mlc_barcode/internal/gui/barcodeapp';
   import type { DecodedCode } from '../../../bindings/github.com/mlcmcp/mlc_barcode/internal/gui/models';
-  import { CameraScanner, cameraErrorText, cameraSupported, coverGuide, NO_POSTER, type ScanHit } from '../scan/camera';
+  import { CameraScanner, cameraErrorText, cameraSupported, coverGuide, IDLE_LIMIT_MIN, NO_POSTER, type ScanHit } from '../scan/camera';
   import { photoLibrary, pickFromPhotos } from '../scan/photos';
   import { lang, t } from '../i18n/lang';
   import { formatError } from '../i18n/errors';
@@ -92,7 +92,8 @@
     coverGuide(() => frameEl?.getBoundingClientRect() ?? null),
     onAttempt,
     () => surface,
-    () => family
+    () => family,
+    onIdle
   );
   // Blinks once per frame the decoder looks at.
   let attempts = 0;
@@ -106,10 +107,14 @@
   let torch = false;
   let galleryBusy = false;
   let notice = '';
+  // The scanner stopped itself after IDLE_LIMIT_MIN without a code; it
+  // starts again on a tap, on coming back to this tab or to the app.
+  let idle = false;
 
   // The camera runs only while this tab is shown and the app is in front.
   let hidden = typeof document !== 'undefined' && document.hidden;
-  $: if (active && !hidden && !running && !starting && codes.length === 0 && !error) start();
+  $: if (!active) idle = false;
+  $: if (active && !hidden && !running && !starting && codes.length === 0 && !error && !idle) start();
   $: if ((!active || hidden) && running) stop();
 
   async function start() {
@@ -137,8 +142,14 @@
     running = false;
   }
 
+  function onIdle() {
+    stop();
+    idle = true;
+  }
+
   function onVisibility() {
     hidden = document.hidden;
+    if (!hidden) idle = false;
   }
   document.addEventListener('visibilitychange', onVisibility);
   onDestroy(() => {
@@ -210,6 +221,8 @@
   }
 </script>
 
+<svelte:window on:pointerdown={() => scanner.keepAlive()} />
+
 <div class="scan">
   <!-- svelte-ignore a11y-media-has-caption -->
   <video bind:this={video} class:mirrored={scanner.facingUser} poster={NO_POSTER} autoplay playsinline muted disablepictureinpicture></video>
@@ -221,6 +234,14 @@
         {$t('holdInFrame')}
         {#if scanner.facingUser}<div class="small mt-1 opacity-75">{$t('frontCameraHint')}</div>{/if}
       </div>
+    </div>
+  {/if}
+
+  {#if idle && !error}
+    <div class="message">
+      <i class="bi bi-pause-circle fs-1 d-block mb-2 opacity-75"></i>
+      <p class="mb-3">{$t('scanIdle', { n: IDLE_LIMIT_MIN })}</p>
+      <button class="btn btn-outline-light btn-sm" on:click={() => (idle = false)}>{$t('scanAgain')}</button>
     </div>
   {/if}
 

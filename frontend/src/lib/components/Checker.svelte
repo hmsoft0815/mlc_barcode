@@ -9,7 +9,7 @@
   import { t } from '../i18n/text/checker';
   import CodeDetails from './CodeDetails.svelte';
   import PznLookup from './PznLookup.svelte';
-  import { CameraScanner, cameraErrorText, cameraSupported, grab, insetGuide, FRAME_MAX_SIDE, NO_POSTER, type ScanHit } from '../scan/camera';
+  import { CameraScanner, cameraErrorText, cameraSupported, grab, insetGuide, FRAME_MAX_SIDE, IDLE_LIMIT_MIN, NO_POSTER, type ScanHit } from '../scan/camera';
   import { photoLibrary, pickFromPhotos } from '../scan/photos';
 
   // Tabs stay mounted; paste (Ctrl+V) is only taken while this one is shown.
@@ -28,9 +28,14 @@
   let video: HTMLVideoElement;
   let cameraOn = false;
   let cameraError = '';
-  let scanner = new CameraScanner(onCameraHit, insetGuide(GUIDE_INSET));
+  let cameraIdle = false; // stopped itself after IDLE_LIMIT_MIN without a code
+  let scanner = new CameraScanner(onCameraHit, insetGuide(GUIDE_INSET), undefined, undefined, undefined, onCameraIdle);
 
+  // The camera runs only while this tab is shown and the window is visible.
   $: if (!active && cameraOn) stopCamera();
+  function onVisibility() {
+    if (document.hidden && cameraOn) stopCamera();
+  }
 
   // Region selection on a still image: drag a rectangle, only that part is
   // decoded; the marks are shifted back onto the whole image.
@@ -86,6 +91,7 @@
 
   async function startCamera() {
     cameraError = '';
+    cameraIdle = false;
     cropMode = false;
     imageUrl = '';
     result = null;
@@ -113,6 +119,11 @@
   function stopCamera() {
     scanner.stop();
     cameraOn = false;
+  }
+
+  function onCameraIdle() {
+    cameraOn = false;
+    cameraIdle = true;
   }
 
   function onCameraHit(hit: ScanHit) {
@@ -201,7 +212,11 @@
 
   onMount(() => {
     window.addEventListener('paste', onPaste);
-    return () => window.removeEventListener('paste', onPaste);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('paste', onPaste);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   });
 </script>
 
@@ -325,6 +340,11 @@
           {#if photosError}
             <div class="alert alert-warning small py-2 mt-2 mb-0">
               <i class="bi bi-images me-1"></i> {photosError}
+            </div>
+          {/if}
+          {#if cameraIdle}
+            <div class="alert alert-info small mt-2 mb-0">
+              <i class="bi bi-pause-circle me-1"></i> {$t('cameraIdle', { n: IDLE_LIMIT_MIN })}
             </div>
           {/if}
           {#if cameraError}

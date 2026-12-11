@@ -10,6 +10,12 @@ import { UI_TEXT } from '../i18n/ui';
 
 export const SCAN_INTERVAL_MS = 300;
 export const FRAME_MAX_SIDE = 1600;
+// Without a code and without a touch for this long the scanner stops and
+// gives the camera back: every frame runs the full decoder, so a forgotten
+// scanner (an iPad with auto-lock off, the simulator's test picture) would
+// otherwise drain the battery within hours.
+export const IDLE_LIMIT_MS = 2 * 60_000;
+export const IDLE_LIMIT_MIN = IDLE_LIMIT_MS / 60_000;
 
 // A transparent poster for the camera <video>: without one the Android
 // WebView shows its large default video icon until the first frame.
@@ -61,7 +67,8 @@ export function cameraErrorText(e: any, lang: Lang): string {
 // never builds up a queue. Every other frame only the guide area is sent,
 // at full camera resolution — small codes (a DataMatrix on a pack) get more
 // pixels there than in the reduced whole frame. The first frame with a code
-// is reported to onHit and scanning stops.
+// is reported to onHit and scanning stops. After IDLE_LIMIT_MS without a
+// code or keepAlive the camera is stopped and onIdle is called.
 export class CameraScanner {
   stream: MediaStream | null = null;
   cameras: MediaDeviceInfo[] = [];
@@ -71,6 +78,7 @@ export class CameraScanner {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private tick = 0;
   private scanning = false;
+  private activeAt = 0; // last start, hit or touch (Date.now)
 
   constructor(
     private onHit: (hit: ScanHit) => void,
@@ -84,8 +92,17 @@ export class CameraScanner {
     private surface: () => string = () => 'auto',
     // What kind of code is scanned ("auto", "square", "wide"): only those
     // readers run — 2D alone is about ten times faster per frame.
-    private family: () => string = () => 'auto'
+    private family: () => string = () => 'auto',
+    // Called after the scanner stopped itself for idleness; the camera is
+    // already released.
+    private onIdle: () => void = () => {}
   ) {}
+
+  // Postpones the idle stop: the user is still there (touched the screen,
+  // changed a setting).
+  keepAlive() {
+    this.activeAt = Date.now();
+  }
 
   get running() {
     return this.stream !== null;
@@ -132,6 +149,7 @@ export class CameraScanner {
   resume() {
     if (!this.stream || this.scanning) return;
     this.scanning = true;
+    this.keepAlive();
     this.timer = setTimeout(() => this.scanFrame(), SCAN_INTERVAL_MS);
   }
 
@@ -211,6 +229,11 @@ export class CameraScanner {
       } catch {
         // A single bad frame is no reason to stop scanning.
       }
+    }
+    if (this.scanning && Date.now() - this.activeAt > IDLE_LIMIT_MS) {
+      this.stop();
+      this.onIdle();
+      return;
     }
     if (this.scanning) this.timer = setTimeout(() => this.scanFrame(), SCAN_INTERVAL_MS);
   }
