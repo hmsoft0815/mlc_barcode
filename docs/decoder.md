@@ -179,6 +179,10 @@ candidate and 9 for the next two (`guessesPerCandidate`) — at most about
 a second, and only when nothing else was read. A camera frame
 (`DecodeOptions.Live`, GUI `DecodeCameraFrame`) gets the 12 most likely
 guesses of the largest candidate; the next frame follows anyway.
+The camera scanner itself (`frontend/src/lib/scan/camera.ts`) sends a
+frame every 300 ms and stops after two minutes without a code or a touch
+(`IDLE_LIMIT_MS`), releasing the camera: a forgotten scanner would
+otherwise run the full decoder for hours.
 
 **Shape switch.** In the mobile scan view the user can say what the code
 sits on (`DecodeOptions.Surface`, left of the camera image): *auto*,

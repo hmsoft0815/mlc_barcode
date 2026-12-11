@@ -36,7 +36,7 @@ diese Nennung nicht ins Produkt, gibt es auf Anfrage eine kommerzielle Lizenz
 ohne sie. Siehe [LICENSE](LICENSE).
 
 ## Version
-Aktuelle Version: **1.8.4**
+Aktuelle Version: **1.8.5**
 
 ## Funktionen
 - Unterstützt mehrere Barcode-Typen: QR, DataMatrix, Aztec, PDF417, Code128, Code39, EAN-13, EAN-8, UPC-A, ITF.
@@ -64,7 +64,7 @@ ART-1002
 
 ## Mobile Apps (Android, iPhone, iPad)
 
-Dieselbe App läuft auf Smartphone und Tablet mit eigener Oberfläche: mit der Kamera scannen, Verlauf auf dem Gerät, Codes erzeugen und als Bild speichern oder teilen. Bei einer Arzneimittelpackung (securPharm-DataMatrix) zeigt sie PZN, Verfallsdatum, Charge und Seriennummer, mit geprüften Prüfziffern. Gelesen wird auf dem Gerät, nichts wird hochgeladen. Die Android-App gibt es als APK auf der [Produktseite](https://barcode.mlcgo.eu/); iPhone und iPad folgen im App Store.
+Dieselbe App läuft auf Smartphone und Tablet mit eigener Oberfläche: mit der Kamera scannen, Verlauf auf dem Gerät, Codes erzeugen und als Bild speichern oder teilen. Findet die Kamera zwei Minuten lang keinen Code, hält der Scanner an und schont den Akku; ein Tipp setzt ihn fort. Bei einer Arzneimittelpackung (securPharm-DataMatrix) zeigt sie PZN, Verfallsdatum, Charge und Seriennummer, mit geprüften Prüfziffern. Gelesen wird auf dem Gerät, nichts wird hochgeladen. Die Android-App gibt es als APK auf der [Produktseite](https://barcode.mlcgo.eu/); iPhone und iPad folgen im App Store.
 
 <p>
 <img src="assets/screenshots/android-de-scan.png" alt="Scan-Ergebnis einer Arzneimittelpackung" width="200"> <img src="assets/screenshots/android-de-history.png" alt="Verlauf" width="200"> <img src="assets/screenshots/android-de-create.png" alt="QR-Code erzeugen" width="200"> <img src="assets/screenshots/android-de-about.png" alt="Über und Sprache" width="200">

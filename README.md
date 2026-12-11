@@ -35,7 +35,7 @@ visibly credits the author. If that credit does not fit your product, a
 commercial licence without it is available on request. See [LICENSE](LICENSE).
 
 ## Version
-Current Version: **1.8.4**
+Current Version: **1.8.5**
 
 ## Features
 
@@ -63,7 +63,7 @@ ART-1002
 
 ## Mobile apps (Android, iPhone, iPad)
 
-The same app runs on phones and tablets with an interface of its own: scan with the camera, keep a history on the device, create codes and save or share them as images. A medicine pack (securPharm DataMatrix) shows its PZN, expiry date, batch and serial number, with the check digits verified. Codes are read on the device; nothing is uploaded. The Android app is available as an APK on the [product page](https://barcode.mlcgo.eu/); iPhone and iPad follow in the App Store.
+The same app runs on phones and tablets with an interface of its own: scan with the camera, keep a history on the device, create codes and save or share them as images. If the camera finds no code for two minutes, the scanner pauses to save the battery; one tap resumes it. A medicine pack (securPharm DataMatrix) shows its PZN, expiry date, batch and serial number, with the check digits verified. Codes are read on the device; nothing is uploaded. The Android app is available as an APK on the [product page](https://barcode.mlcgo.eu/); iPhone and iPad follow in the App Store.
 
 <p>
 <img src="assets/screenshots/android-en-scan.png" alt="Scan result of a medicine pack" width="200"> <img src="assets/screenshots/android-en-history.png" alt="History" width="200"> <img src="assets/screenshots/android-en-create.png" alt="Create a QR code" width="200"> <img src="assets/screenshots/android-en-about.png" alt="About and language" width="200">
