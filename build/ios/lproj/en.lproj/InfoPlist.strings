@@ -1,3 +1,4 @@
 /* Texts of the iOS permission dialogs (English). German: ../de.lproj */
 "NSCameraUsageDescription" = "The camera is used to scan barcodes and QR codes.";
 "NSLocationWhenInUseUsageDescription" = "Your location is only taken when you tap for it — for place and event codes.";
+"NSPhotoLibraryAddUsageDescription" = "Codes you create are saved to Photos when you tap “Save to Photos”.";

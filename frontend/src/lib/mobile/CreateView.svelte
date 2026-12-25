@@ -15,13 +15,18 @@
   import { profile, organizerName, profileCoords } from '../profile';
   import { deviceTimeZone, icalDate, icalDateTime, nextFullHour, shiftLocal, toLocalInput, DAY_MS, HOUR_MS } from '../datetime';
   import { formatError } from '../i18n/errors';
-  import { canSaveImage, copyText, haptic, saveImage, shareImage } from './native';
+  import { canSaveImage, copyText, haptic, photoSave, saveImage, shareImage } from './native';
   import { lang, t } from '../i18n/lang';
   import type { UIKey } from '../i18n/ui';
   import PageHeader from './PageHeader.svelte';
 
   export let desktop = false; // the mobile UI on a desktop OS (test build)
-  const canSave = canSaveImage(desktop);
+  let canSave = canSaveImage(desktop);
+  let toPhotos = false; // iOS: saving goes into Photos
+  photoSave.then((v) => {
+    toPhotos = v;
+    if (v) canSave = true;
+  });
 
   type Kind = 'link' | 'wifi' | 'contact' | 'giro' | 'event' | 'place';
   const KINDS: { id: Kind; label: UIKey; icon: string }[] = [
@@ -182,7 +187,9 @@
     const r = await saveImage(png, imageName());
     if (r === 'saved') {
       haptic('success');
-      flash($t(desktop ? 'imageSaved' : 'imageSavedGallery'));
+      flash($t(toPhotos ? 'imageSavedPhotos' : desktop ? 'imageSaved' : 'imageSavedGallery'));
+    } else if (r === 'denied') {
+      flash($t('photosDenied'), 5000);
     } else if (r === 'failed') {
       flash($t('imageSaveFailed'));
     }
@@ -193,9 +200,9 @@
     flash($t('contentCopied'));
   }
 
-  function flash(t: string) {
+  function flash(t: string, ms = 2000) {
     feedback = t;
-    setTimeout(() => (feedback = ''), 2000);
+    setTimeout(() => (feedback = ''), ms);
   }
 </script>
 
@@ -300,10 +307,10 @@
       <div class="small text-body-secondary mt-1">{$t('tapToEnlarge')}</div>
       <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
         {#if canSave}
-          <button class="btn btn-primary" on:click={save}><i class="bi bi-download me-1"></i> {$t('saveImage')}</button>
+          <button class="btn btn-primary" on:click={save}><i class="bi bi-download me-1"></i> {$t(toPhotos ? 'saveToPhotos' : 'saveImage')}</button>
           <button class="btn btn-outline-secondary" on:click={share}><i class="bi bi-share me-1"></i> {$t('share')}</button>
         {:else}
-          <!-- iOS: the share sheet shares the picture and offers "Save Image" -->
+          <!-- no save target (iOS before photoSave answers): the share sheet offers "Save Image" -->
           <button class="btn btn-primary" on:click={share}><i class="bi bi-share me-1"></i> {$t('share')}</button>
         {/if}
         <button class="btn btn-outline-secondary" on:click={copy}><i class="bi bi-clipboard me-1"></i> {$t('copyContent')}</button>

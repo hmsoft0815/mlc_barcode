@@ -307,7 +307,7 @@ tasks:
             -framework Foundation -framework UIKit -framework WebKit -framework Security \
             -framework CoreFoundation -framework UniformTypeIdentifiers \
             -framework LocalAuthentication -framework UserNotifications -framework AVFoundation \
-            -framework CoreLocation -framework CoreMotion -framework SystemConfiguration -lresolv \
+            -framework CoreLocation -framework CoreMotion -framework Photos -framework PhotosUI -framework SystemConfiguration -lresolv \
             -o bin/{{.APP_NAME}} $MAIN_M -Wl,-force_load,bin/{{.APP_NAME}}.a
 
           if [ "{{.IOS_PLATFORM}}" = device ]; then

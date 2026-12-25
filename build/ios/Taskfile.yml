@@ -111,7 +111,7 @@ tasks:
           -framework UniformTypeIdentifiers \
           -framework LocalAuthentication -framework UserNotifications \
           -framework AVFoundation \
-          -framework CoreLocation -framework CoreMotion -framework SystemConfiguration \
+          -framework CoreLocation -framework CoreMotion -framework Photos -framework PhotosUI -framework SystemConfiguration \
           -lresolv \
           -o "{{.BIN_DIR}}/{{.APP_NAME | lower}}" \
           "$MAIN_M" -Wl,-force_load,"{{.BIN_DIR}}/{{.APP_NAME}}.a"

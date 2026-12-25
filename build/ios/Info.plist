@@ -42,6 +42,8 @@
     </array>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Your location is only taken when you tap for it — for place and event codes.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Codes you create are saved to Photos when you tap “Save to Photos”.</string>
     <key>NSCameraUsageDescription</key>
     <string>The camera is used to scan barcodes and QR codes.</string>
     <key>UISupportedInterfaceOrientations</key>

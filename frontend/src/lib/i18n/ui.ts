@@ -102,6 +102,9 @@ const de = {
   imageSaved: 'Bild gespeichert',
   imageSavedGallery: 'Gespeichert in Bilder › MLC Barcode',
   imageSaveFailed: 'Speichern nicht möglich — bitte über „Teilen“',
+  saveToPhotos: 'In Fotos sichern',
+  imageSavedPhotos: 'In Fotos gesichert',
+  photosDenied: 'Kein Zugriff auf Fotos — in den Einstellungen bei MLC Barcode › Fotos erlauben',
   contentCopiedNoShare: 'Inhalt kopiert (Teilen nicht verfügbar)',
 
   // about
@@ -215,6 +218,9 @@ const en: Record<UIKey, string> = {
   imageSaved: 'Image saved',
   imageSavedGallery: 'Saved to Pictures › MLC Barcode',
   imageSaveFailed: 'Could not save — please use “Share”',
+  saveToPhotos: 'Save to Photos',
+  imageSavedPhotos: 'Saved to Photos',
+  photosDenied: 'No access to Photos — allow it in Settings, under MLC Barcode › Photos',
   contentCopiedNoShare: 'Content copied (sharing not available)',
 
   aboutText:

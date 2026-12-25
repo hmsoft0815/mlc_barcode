@@ -33,3 +33,16 @@ func TestSaveMissingFile(t *testing.T) {
 		t.Fatal("saving a missing file must fail before PhotoKit is asked")
 	}
 }
+
+// Like Pick: without a running Cocoa app there is no window to accept
+// drops on, and elsewhere there are no file promises.
+func TestAcceptDropsWithoutApp(t *testing.T) {
+	err := AcceptPromisedDrops(DropOptions{Dir: t.TempDir()}, func(Drop) {})
+	want := ErrUnsupported
+	if runtime.GOOS == "darwin" {
+		want = ErrNoApp
+	}
+	if !errors.Is(err, want) {
+		t.Fatalf("got %v, want %v", err, want)
+	}
+}

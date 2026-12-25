@@ -151,9 +151,19 @@ export function OpenExternal(url: string): $CancellablePromise<boolean> {
 /**
  * PhotoLibraryAvailable reports whether "From Photos" works here (macOS
  * 13+). Elsewhere the frontend hides the button and keeps the file picker.
+ * On iOS the file picker already opens the photo library, so a second
+ * button would only repeat it.
  */
 export function PhotoLibraryAvailable(): $CancellablePromise<boolean> {
     return $Call.ByID(441795587);
+}
+
+/**
+ * PhotoSaveAvailable reports whether SaveToPhotos works here. Only iOS asks
+ * for it: the desktop has a save dialog, Android its own gallery bridge.
+ */
+export function PhotoSaveAvailable(): $CancellablePromise<boolean> {
+    return $Call.ByID(1457634043);
 }
 
 /**
@@ -166,7 +176,7 @@ export function PickExportFolder(): $CancellablePromise<string> {
 /**
  * PickFromPhotos shows the system photo picker for one photo. It runs on
  * the service goroutine, as photokit requires; the picker needs no
- * permission and hands over the original file.
+ * permission. Formats beyond JPEG, PNG and TIFF arrive converted to JPEG.
  */
 export function PickFromPhotos(): $CancellablePromise<$models.LibraryPhoto> {
     return $Call.ByID(2242783867);
@@ -193,6 +203,15 @@ export function Platform(): $CancellablePromise<string> {
  */
 export function SaveSingleFile(req: $models.SaveSingleFileRequest): $CancellablePromise<string> {
     return $Call.ByID(2139578368, req);
+}
+
+/**
+ * SaveToPhotos adds a PNG (base64 or data URL) to the photo library as a
+ * new photo. iOS asks once for "add photos only"; a refusal comes back as
+ * the error "photos-denied", so the frontend can point to Settings.
+ */
+export function SaveToPhotos(pngBase64: string, name: string): $CancellablePromise<void> {
+    return $Call.ByID(2156953722, pngBase64, name);
 }
 
 /**

@@ -5,7 +5,9 @@ import {
   CopyToClipboard,
   Haptic,
   OpenExternal,
+  PhotoSaveAvailable,
   SaveSingleFile,
+  SaveToPhotos,
   ShareImage,
   ShareText,
 } from '../../../bindings/github.com/mlcmcp/mlc_barcode/internal/gui/barcodeapp';
@@ -43,15 +45,29 @@ export async function shareText(text: string): Promise<'shared' | 'copied'> {
   return 'copied';
 }
 
+// iOS: saveImage adds the picture to Photos (photokit, "add photos only").
+// Asked once; false everywhere else.
+export const photoSave: Promise<boolean> = PhotoSaveAvailable().catch(() => false);
+
 // Where saveImage can put a picture without the share sheet: the Android
-// gallery, or a save dialog on the desktop. On iOS the share sheet has
-// "Save Image" itself, so the UI offers sharing there.
+// gallery, or a save dialog on the desktop. iOS adds Photos once photoSave
+// says so.
 export function canSaveImage(desktop: boolean): boolean {
   return !!mlcNative || desktop;
 }
 
-export async function saveImage(pngDataUrl: string, name: string): Promise<'saved' | 'cancelled' | 'failed'> {
+export type SaveResult = 'saved' | 'cancelled' | 'failed' | 'denied';
+
+export async function saveImage(pngDataUrl: string, name: string): Promise<SaveResult> {
   if (mlcNative) return mlcNative.saveImage(pngDataUrl, name) ? 'saved' : 'failed';
+  if (await photoSave) {
+    try {
+      await SaveToPhotos(pngDataUrl, name);
+      return 'saved';
+    } catch (e) {
+      return String((e as Error)?.message ?? e).includes('photos-denied') ? 'denied' : 'failed';
+    }
+  }
   try {
     const path = await SaveSingleFile({ defaultName: `${name}.png`, format: 'png', content: pngDataUrl });
     return path ? 'saved' : 'cancelled';

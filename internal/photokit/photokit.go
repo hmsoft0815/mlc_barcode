@@ -2,21 +2,21 @@
 // pick photos from it and save images into it.
 //
 // It does not depend on Wails or any other GUI framework, but it needs a
-// running Cocoa application (NSApp) on macOS: the picker is a window, and
-// every call hands its work to the main thread. A Wails app has one; a
-// plain command-line program does not and gets ErrNoApp.
+// running application — NSApp on macOS, UIApplication on iOS: the picker
+// is a window, and every call hands its work to the main thread. A Wails
+// app has one; a plain command-line program does not and gets ErrNoApp.
 //
 // Platforms:
 //
 //	macOS 13+   Pick (PHPickerViewController), Save (PhotoKit)
 //	macOS 12    Save only; Pick returns ErrUnsupported
-//	iOS         planned (ErrUnsupported for now)
+//	iOS 14+     Pick (PHPickerViewController over the key window), Save
 //	others      ErrUnsupported — hide the buttons, see Supported
 //
 // Picking needs no permission: the picker runs outside the app and hands
 // over only what the user chose. Saving asks once for "add photos only";
-// the app's Info.plist needs NSPhotoLibraryAddUsageDescription, or macOS
-// ends the app when Save is called.
+// the app's Info.plist needs NSPhotoLibraryAddUsageDescription, or the
+// system ends the app when Save is called.
 package photokit // copy of mlc_opticscript/photokit, see ORIGIN.md
 
 import "errors"
@@ -25,7 +25,8 @@ var (
 	// ErrUnsupported: this platform or OS version has no photo library
 	// access through this package.
 	ErrUnsupported = errors.New("photokit: not supported on this platform")
-	// ErrNoApp: no running Cocoa application to show the picker in.
+	// ErrNoApp: no running application (NSApp, UIApplication) to show the
+	// picker in.
 	ErrNoApp = errors.New("photokit: no running application (NSApp)")
 	// ErrCancelled: the user closed the picker without choosing.
 	ErrCancelled = errors.New("photokit: cancelled")
@@ -41,12 +42,18 @@ type PickOptions struct {
 	// Dir is where the picked files are written. It must exist. Empty
 	// means a new directory under os.TempDir(); the caller removes it.
 	Dir string
+	// Compatible asks for formats every decoder reads: a photo the library
+	// holds as HEIC, RAW or another format besides JPEG, PNG and TIFF is
+	// handed over as JPEG, converted by the system, with its metadata. Use
+	// it when the app cannot read HEIC. Off, the original comes as it is.
+	Compatible bool
 }
 
 // Photo is one picked photo, written to disk as the original file.
 type Photo struct {
 	// Path of the file in PickOptions.Dir. The file keeps the format the
-	// library holds (HEIC, JPEG, PNG, RAW …) with its metadata.
+	// library holds (HEIC, JPEG, PNG, RAW …) with its metadata; with
+	// PickOptions.Compatible, anything but JPEG, PNG and TIFF is a JPEG.
 	Path string
 	// Name is the file name the library suggests (often IMG_1234.HEIC).
 	Name string
